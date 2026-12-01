@@ -211,7 +211,13 @@ h1:focus {
   margin-top: 0;
   position: sticky;
   bottom: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   background: var(--bg);
+}
+
+.view-question .actions .btn {
+  padding-inline: 0.35rem;
+  white-space: nowrap;
 }
 
 .btn {

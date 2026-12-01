@@ -34,6 +34,7 @@ const copy = {
     "Is there anything a friend or family member would love?",
     "Is anything in the way of something else?",
   ],
+  back: "Back",
   next: "Next",
   declutter: "Declutter",
   fatePrompt: "This clutter is for",
@@ -167,8 +168,9 @@ function renderQuestion() {
       text: copy.questions[state.questionIndex],
     })),
     el("div", { className: "actions" }, [
-      el("button", { type: "button", className: "btn btn-primary", text: copy.next, onclick: nextQuestion }),
+      el("button", { type: "button", className: "btn btn-quiet", text: copy.back, onclick: previousQuestion }),
       el("button", { type: "button", className: "btn btn-quiet", text: copy.declutter, onclick: openFate }),
+      el("button", { type: "button", className: "btn btn-primary", text: copy.next, onclick: nextQuestion }),
     ]),
   ]);
 }
@@ -290,6 +292,19 @@ function nextQuestion() {
     return;
   }
   state.questionIndex += 1;
+  render();
+}
+
+function previousQuestion() {
+  if (state.questionIndex === 0) {
+    state.room = null;
+    state.viaRandom = false;
+    state.fate = null;
+    state.view = "rooms";
+    render();
+    return;
+  }
+  state.questionIndex -= 1;
   render();
 }
 
