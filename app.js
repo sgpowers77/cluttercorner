@@ -56,6 +56,11 @@ const copy = {
   stay: "Stay in room",
   change: "Change rooms",
   logged: "Logged",
+  settings: "Settings",
+  clearSession: "Clear session",
+  clearWarningTitle: "Clear this session?",
+  clearWarning: "This deletes the declutter log and the count.",
+  cancel: "Cancel",
   tally: (count) => `Decluttered: ${count}`,
   progress: (index, total) => `${index} of ${total}`,
 };
@@ -380,4 +385,142 @@ function changeRooms() {
   render();
 }
 
+/* Settings icon from Lucide (lucide-static 0.562.0), ISC.
+   Copyright (c) Lucide Contributors. Feather portions copyright Cole Bemis. */
+function settingsIcon() {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "22");
+  svg.setAttribute("height", "22");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute(
+    "d",
+    "M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"
+  );
+  const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  circle.setAttribute("cx", "12");
+  circle.setAttribute("cy", "12");
+  circle.setAttribute("r", "3");
+  svg.append(path, circle);
+  return svg;
+}
+
+function mountSettings() {
+  const gear = el("button", {
+    type: "button",
+    className: "gear",
+    "aria-label": copy.settings,
+    "aria-haspopup": "dialog",
+    "aria-expanded": "false",
+    "aria-controls": "settings",
+    onclick: toggleSettings,
+  }, settingsIcon());
+
+  const panel = el("div", {
+    id: "settings",
+    className: "settings",
+    role: "dialog",
+    "aria-labelledby": "settings-title",
+    hidden: true,
+  }, [
+    el("div", { id: "settings-menu" }, [
+      el("p", { id: "settings-title", className: "settings-title", text: copy.settings }),
+      el("button", {
+        type: "button",
+        className: "settings-option",
+        text: copy.clearSession,
+        onclick: openClearWarning,
+      }),
+    ]),
+    el("div", { id: "clear-warning", hidden: true }, [
+      el("h2", { id: "clear-warning-title", className: "warning-title", text: copy.clearWarningTitle }),
+      el("p", { id: "clear-warning-body", className: "warning-body", text: copy.clearWarning }),
+      el("div", { className: "warning-actions" }, [
+        el("button", { type: "button", className: "btn btn-danger", text: copy.clearSession, onclick: confirmClear }),
+        el("button", { type: "button", id: "clear-cancel", className: "btn btn-quiet", text: copy.cancel, onclick: closeClearWarning }),
+      ]),
+    ]),
+  ]);
+
+  document.body.append(gear, panel);
+
+  document.addEventListener("click", (event) => {
+    if (panel.hidden) return;
+    if (event.target.closest("#settings, .gear")) return;
+    closeSettings();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || panel.hidden) return;
+    if (!document.querySelector("#clear-warning").hidden) {
+      closeClearWarning();
+      panel.querySelector(".settings-option").focus();
+      return;
+    }
+    closeSettings();
+  });
+}
+
+function toggleSettings() {
+  const panel = document.querySelector("#settings");
+  if (panel.hidden) {
+    closeClearWarning();
+    panel.hidden = false;
+    document.querySelector(".gear").setAttribute("aria-expanded", "true");
+    panel.querySelector(".settings-option").focus();
+    return;
+  }
+  closeSettings();
+}
+
+function closeSettings() {
+  const panel = document.querySelector("#settings");
+  panel.hidden = true;
+  closeClearWarning();
+  document.querySelector(".gear").setAttribute("aria-expanded", "false");
+}
+
+function openClearWarning() {
+  document.querySelector("#settings-menu").hidden = true;
+  document.querySelector("#clear-warning").hidden = false;
+  const panel = document.querySelector("#settings");
+  panel.setAttribute("aria-labelledby", "clear-warning-title");
+  panel.setAttribute("aria-describedby", "clear-warning-body");
+  document.querySelector("#clear-cancel").focus();
+}
+
+function closeClearWarning() {
+  document.querySelector("#clear-warning").hidden = true;
+  document.querySelector("#settings-menu").hidden = false;
+  const panel = document.querySelector("#settings");
+  panel.setAttribute("aria-labelledby", "settings-title");
+  panel.removeAttribute("aria-describedby");
+}
+
+function confirmClear() {
+  state.entries = [];
+  state.lastSaved = null;
+  state.room = null;
+  state.viaRandom = false;
+  state.questionIndex = 0;
+  state.fate = null;
+  state.draftName = "";
+  state.nameError = false;
+  state.view = "rooms";
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    /* The in-memory session is still cleared. */
+  }
+  closeSettings();
+  render();
+}
+
+mountSettings();
 render();

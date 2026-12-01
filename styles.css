@@ -64,6 +64,7 @@ main {
 
 .top {
   margin-bottom: 1.75rem;
+  padding-right: 2.75rem;
 }
 
 .mark {
@@ -310,4 +311,88 @@ input[type="text"]:focus-visible {
   .app {
     padding-top: 3rem;
   }
+}
+
+.gear {
+  position: fixed;
+  z-index: 5;
+  top: max(0.85rem, env(safe-area-inset-top));
+  right: max(1.25rem, calc((100vw - min(100vw, var(--max))) / 2 + 1.25rem), env(safe-area-inset-right));
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.gear svg {
+  display: block;
+}
+
+.settings {
+  position: fixed;
+  z-index: 6;
+  top: calc(max(0.85rem, env(safe-area-inset-top)) + 3rem);
+  right: max(1.25rem, calc((100vw - min(100vw, var(--max))) / 2 + 1.25rem), env(safe-area-inset-right));
+  width: min(16rem, calc(100vw - 2.5rem));
+  padding: 0.85rem 1rem 1rem;
+  border: 1px solid var(--ink);
+  background: var(--bg);
+}
+
+.settings-title {
+  margin: 0 0 0.75rem;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.settings-option {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.warning-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.warning-body {
+  margin: 0.6rem 0 0;
+  color: var(--danger);
+}
+
+.warning-actions {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.btn-danger {
+  border-color: var(--danger);
+  background: transparent;
+  color: var(--danger);
+}
+
+.gear:focus-visible,
+.settings-option:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
 }
