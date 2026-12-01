@@ -139,7 +139,7 @@ function renderRooms() {
   const roomButtons = copy.rooms.concat(copy.random).map((room) =>
     el("li", {}, el("button", {
       type: "button",
-      className: "choice",
+      className: "room-btn",
       text: room,
       onclick: () => chooseRoom(room),
     }))
@@ -148,7 +148,7 @@ function renderRooms() {
   return el("section", { className: "view view-rooms" }, [
     el("h1", { tabindex: "-1", "data-focus": true, text: copy.intro }),
     el("p", { className: "tally", text: copy.tally(state.entries.length) }),
-    el("ul", { className: "choices" }, roomButtons),
+    el("ul", { className: "room-grid" }, roomButtons),
     logBlock(),
   ]);
 }
