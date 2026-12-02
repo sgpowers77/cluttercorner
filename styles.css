@@ -254,12 +254,28 @@ h1:focus {
   padding-top: 1.5rem;
 }
 
-.view-question .actions {
-  margin-top: 0;
+.category {
+  margin: 0.35rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.view-question .action-stack {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 1rem;
   position: sticky;
   bottom: 0;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   background: var(--bg);
+}
+
+.view-question .actions {
+  margin-top: 0;
+  padding-top: 0;
+  position: static;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: transparent;
 }
 
 .view-question .actions .btn {
@@ -273,9 +289,15 @@ h1:focus {
   border: 1px solid var(--accent);
 }
 
-.btn-primary {
+.btn-primary,
+.btn.is-selected {
   background: var(--accent);
   color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.btn[aria-disabled="true"] {
+  opacity: 0.45;
 }
 
 .btn-quiet {
@@ -440,7 +462,70 @@ input[type="text"]:focus-visible {
 }
 
 .gear:focus-visible,
-.settings-option:focus-visible {
+.settings-option:focus-visible,
+.preset:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
+}
+
+.modal-backdrop {
+  position: fixed;
+  z-index: 7;
+  inset: 0;
+  display: grid;
+  align-items: end;
+  padding:
+    max(1rem, env(safe-area-inset-top))
+    max(1rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
+  background: rgba(6, 24, 24, 0.72);
+}
+
+.modal {
+  width: min(100%, var(--max));
+  max-height: min(88dvh, 42rem);
+  margin: 0 auto;
+  padding: 1rem 1rem 1.1rem;
+  overflow: auto;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  background: var(--pill);
+}
+
+.modal-lead {
+  margin: 0.7rem 0 0;
+}
+
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.preset {
+  min-height: 3rem;
+  padding: 0.45rem 0.35rem;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.modal label {
+  display: block;
+  margin-top: 1rem;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.modal input[type="text"] {
+  margin-top: 0.35rem;
 }

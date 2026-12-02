@@ -1,4 +1,5 @@
-/* Editable copy. Add rooms or questions here; order is fixed until a later shuffle.
+/* Editable copy. Rooms and interface strings live here.
+   Questions and the category graph live in questions.js.
    Random chooses any room except Whole House. */
 
 const copy = {
@@ -21,20 +22,30 @@ const copy = {
     "Garage",
     "Shed",
   ],
-  questions: [
-    "Is there any trash?",
-    "Is there anything you don't like?",
-    "Is there anything broken?",
-    "Is there anything that doesn't fit in?",
-    "Do I have to clean around it?",
-    "Is there anything that doesn't fit?",
-    "Is there anything you haven't touched in over one month?",
-    "Is there anything you haven't touched in over one year?",
-    "Is there anything cheap, or with little value?",
-    "Are there any duplicate items?",
-    "Is there anything a friend or family member would love?",
-    "Is anything in the way of something else?",
+  answers: ["Yes", "No", "Unsure"],
+  presets: [
+    "Trash",
+    "Trinket",
+    "Furniture",
+    "Toy",
+    "Decoration",
+    "Clothes",
+    "Books",
+    "Papers",
+    "Dishes",
+    "Tools",
+    "Electronics",
+    "Cables",
+    "Containers",
+    "Linens",
+    "Sports gear",
   ],
+  endSessionTitle: "This ends the session.",
+  nameTheItem: "Name the item.",
+  customLabel: "Custom name",
+  customPlaceholder: "Or type a name",
+  useName: "Use this name",
+  roundDone: "This round is done.",
   back: "Back",
   next: "Next",
   declutter: "Declutter",
@@ -72,7 +83,11 @@ const state = {
   view: "rooms",
   room: null,
   viaRandom: false,
-  questionIndex: 0,
+  session: null,
+  decluttered: false,
+  declutterOpen: false,
+  returnView: "question",
+  customDraft: "",
   fate: null,
   draftName: "",
   nameError: false,
@@ -136,11 +151,16 @@ function render() {
     fate: renderFate,
     log: renderLog,
     saved: renderSaved,
+    ended: renderEnded,
   }[state.view];
-  screen.replaceChildren(view());
+  const nodes = [view()];
+  if (state.declutterOpen) nodes.push(renderDeclutterModal());
+  screen.replaceChildren(...nodes);
   document.querySelector(".top").classList.toggle("is-home", state.view === "rooms");
   document.querySelector("#brand").hidden = state.view === "rooms";
-  const focus = screen.querySelector("[data-focus]");
+  const focus = state.declutterOpen
+    ? screen.querySelector(".modal [data-focus]")
+    : screen.querySelector("[data-focus]");
   if (focus) focus.focus({ preventScroll: true });
 }
 
@@ -165,22 +185,103 @@ function renderRooms() {
 }
 
 function renderQuestion() {
-  const total = copy.questions.length;
-  const index = state.questionIndex + 1;
+  const session = state.session;
+  const question = session.questions[session.index];
+  const chosen = session.answers[session.index];
+  const terminal = question.category === clutterBank.END_CATEGORY;
+  const answerButtons = copy.answers.map((answer) =>
+    el("button", {
+      type: "button",
+      className: chosen === answer ? "btn btn-quiet is-selected" : "btn btn-quiet",
+      text: answer,
+      "aria-pressed": chosen === answer ? "true" : "false",
+      onclick: () => recordAnswer(answer),
+    })
+  );
   return el("section", { className: "view view-question" }, [
-    el("p", { className: "eyebrow", text: copy.progress(index, total) }),
+    el("p", { className: "eyebrow", text: copy.progress(session.index + 1, clutterBank.SESSION_LIMIT) }),
     el("p", { className: "room-name", text: state.room }),
     state.viaRandom ? el("p", { className: "note", text: copy.chosenAtRandom }) : null,
+    el("p", { className: "category", text: question.category }),
     el("div", { className: "prompt-block" }, el("h1", {
       className: "prompt",
       tabindex: "-1",
       "data-focus": true,
-      text: copy.questions[state.questionIndex],
+      text: question.question,
     })),
+    el("div", { className: "action-stack" }, [
+      el("div", { className: "actions answer-row" }, answerButtons),
+      el("div", { className: "actions" }, [
+        el("button", { type: "button", className: "btn btn-quiet", text: copy.back, onclick: previousQuestion }),
+        el("button", { type: "button", className: "btn btn-quiet", text: copy.declutter, onclick: openDeclutter }),
+        el("button", {
+          type: "button",
+          className: "btn btn-primary",
+          text: copy.next,
+          "aria-disabled": !chosen && !terminal ? "true" : "false",
+          onclick: nextQuestion,
+        }),
+      ]),
+    ]),
+  ]);
+}
+
+function renderEnded() {
+  return el("section", { className: "view view-ended" }, [
+    el("h1", { tabindex: "-1", "data-focus": true, text: copy.roundDone }),
+    el("p", { className: "room-name", text: state.room }),
+    el("p", { className: "tally", text: copy.tally(state.entries.length) }),
     el("div", { className: "actions" }, [
-      el("button", { type: "button", className: "btn btn-quiet", text: copy.back, onclick: previousQuestion }),
-      el("button", { type: "button", className: "btn btn-quiet", text: copy.declutter, onclick: openFate }),
-      el("button", { type: "button", className: "btn btn-primary", text: copy.next, onclick: nextQuestion }),
+      state.decluttered ? null : el("button", { type: "button", className: "btn btn-quiet", text: copy.declutter, onclick: openDeclutter }),
+      el("button", { type: "button", className: "btn btn-primary", text: copy.stay, onclick: stayInRoom }),
+      el("button", { type: "button", className: "btn btn-quiet", text: copy.change, onclick: changeRooms }),
+    ]),
+    logBlock(),
+  ]);
+}
+
+function renderDeclutterModal() {
+  const presets = copy.presets.map((preset) =>
+    el("li", {}, el("button", {
+      type: "button",
+      className: "preset",
+      text: preset,
+      onclick: () => choosePreset(preset),
+    }))
+  );
+  return el("div", { className: "modal-backdrop", onclick: backdropClose }, [
+    el("div", {
+      className: "modal",
+      role: "dialog",
+      "aria-modal": "true",
+      "aria-labelledby": "declutter-title",
+    }, [
+      el("h2", { id: "declutter-title", className: "warning-title", tabindex: "-1", "data-focus": true, text: copy.endSessionTitle }),
+      el("p", { className: "modal-lead", text: copy.nameTheItem }),
+      el("ul", { className: "preset-grid" }, presets),
+      el("form", { onsubmit: submitCustom }, [
+        el("label", { for: "custom-name", text: copy.customLabel }),
+        el("input", {
+          id: "custom-name",
+          name: "custom",
+          type: "text",
+          maxlength: "120",
+          autocomplete: "off",
+          enterkeyhint: "done",
+          placeholder: copy.customPlaceholder,
+          value: state.customDraft,
+          "aria-invalid": state.nameError ? "true" : "false",
+        }),
+        el("p", {
+          className: "error",
+          role: state.nameError ? "alert" : false,
+          text: state.nameError ? copy.nameError : "",
+        }),
+        el("div", { className: "warning-actions" }, [
+          el("button", { type: "submit", className: "btn btn-primary", text: copy.useName }),
+          el("button", { type: "button", className: "btn btn-quiet", text: copy.cancel, onclick: cancelDeclutter }),
+        ]),
+      ]),
     ]),
   ]);
 }
@@ -290,32 +391,106 @@ function chooseRoom(room) {
     state.room = room;
     state.viaRandom = false;
   }
-  state.questionIndex = 0;
+  beginQuestions();
+}
+
+function beginQuestions() {
+  state.session = clutterBank.startQuestions(Math.random);
+  state.decluttered = false;
+  state.declutterOpen = false;
   state.fate = null;
+  state.draftName = "";
+  state.customDraft = "";
+  state.nameError = false;
   state.view = "question";
   render();
 }
 
+function recordAnswer(answer) {
+  const result = clutterBank.advanceSession(state.session, answer, Math.random);
+  state.session = result.session;
+  if (result.ended) endSession();
+  else render();
+}
+
 function nextQuestion() {
-  if (state.questionIndex >= copy.questions.length - 1) {
-    openFate();
+  const session = state.session;
+  if (!session) return;
+  const question = session.questions[session.index];
+  const answer = session.answers[session.index];
+  if (!answer) {
+    if (question.category === clutterBank.END_CATEGORY) endSession();
     return;
   }
-  state.questionIndex += 1;
-  render();
+  if (session.index < session.questions.length - 1) {
+    session.index += 1;
+    render();
+  }
 }
 
 function previousQuestion() {
-  if (state.questionIndex === 0) {
+  const session = state.session;
+  if (!session || session.index === 0) {
+    state.session = null;
     state.room = null;
     state.viaRandom = false;
     state.fate = null;
+    state.declutterOpen = false;
     state.view = "rooms";
     render();
     return;
   }
-  state.questionIndex -= 1;
+  session.index -= 1;
   render();
+}
+
+function endSession() {
+  state.declutterOpen = false;
+  state.view = "ended";
+  render();
+}
+
+function openDeclutter() {
+  state.returnView = state.view;
+  state.declutterOpen = true;
+  state.customDraft = "";
+  state.nameError = false;
+  render();
+}
+
+function cancelDeclutter() {
+  state.declutterOpen = false;
+  state.nameError = false;
+  state.customDraft = "";
+  render();
+}
+
+function backdropClose(event) {
+  if (event.target === event.currentTarget) cancelDeclutter();
+}
+
+function choosePreset(name) {
+  state.draftName = name;
+  state.customDraft = "";
+  state.nameError = false;
+  state.declutterOpen = false;
+  openFate();
+}
+
+function submitCustom(event) {
+  event.preventDefault();
+  const raw = String(new FormData(event.target).get("custom") || "");
+  state.customDraft = raw;
+  const name = raw.trim();
+  if (!name) {
+    state.nameError = true;
+    render();
+    return;
+  }
+  state.draftName = name;
+  state.nameError = false;
+  state.declutterOpen = false;
+  openFate();
 }
 
 function openFate() {
@@ -335,7 +510,6 @@ function skipFate() {
 }
 
 function openLog() {
-  state.draftName = "";
   state.nameError = false;
   state.view = "log";
   render();
@@ -344,8 +518,10 @@ function openLog() {
 function keepLooking() {
   state.fate = null;
   state.draftName = "";
+  state.customDraft = "";
   state.nameError = false;
-  state.view = "question";
+  state.declutterOpen = false;
+  state.view = state.returnView === "ended" ? "ended" : "question";
   render();
 }
 
@@ -368,24 +544,26 @@ function saveItem(event) {
   state.entries.unshift(entry);
   state.lastSaved = entry;
   state.draftName = "";
+  state.customDraft = "";
   state.nameError = false;
+  state.decluttered = true;
   persist();
   state.view = "saved";
   render();
 }
 
 function stayInRoom() {
-  state.questionIndex = 0;
   state.fate = null;
-  state.view = "question";
-  render();
+  beginQuestions();
 }
 
 function changeRooms() {
   state.room = null;
   state.viaRandom = false;
-  state.questionIndex = 0;
+  state.session = null;
+  state.decluttered = false;
   state.fate = null;
+  state.declutterOpen = false;
   state.view = "rooms";
   render();
 }
@@ -513,9 +691,12 @@ function confirmClear() {
   state.lastSaved = null;
   state.room = null;
   state.viaRandom = false;
-  state.questionIndex = 0;
+  state.session = null;
+  state.decluttered = false;
+  state.declutterOpen = false;
   state.fate = null;
   state.draftName = "";
+  state.customDraft = "";
   state.nameError = false;
   state.view = "rooms";
   try {
@@ -526,6 +707,10 @@ function confirmClear() {
   closeSettings();
   render();
 }
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && state.declutterOpen) cancelDeclutter();
+});
 
 mountSettings();
 render();
