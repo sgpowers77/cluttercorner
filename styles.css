@@ -1,19 +1,23 @@
-/* Restyle from these variables. Layout is one column; questions and rooms live in app.js. */
+/* Restyle from these variables. Layout is one column; questions and rooms live in app.js.
+   Proxima Nova is not bundled. The heading stack applies when that font is installed,
+   or when an Adobe Fonts kit is added later. Roboto is loaded from Google Fonts. */
 
 :root {
-  --bg: #efeae2;
-  --ink: #221e1a;
-  --ink-soft: #6a6258;
-  --line: #d8d0c4;
-  --accent: #2c3329;
-  --accent-ink: #f6f2ea;
-  --danger: #8d3b2f;
-  --focus: #8a5a2b;
-  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --font-ui: ui-sans-serif, system-ui, sans-serif;
+  --bg: #114646;
+  --pill: #0d3d3d;
+  --ink: #f6f3ec;
+  --ink-soft: #d5e3e1;
+  --line: rgba(246, 243, 236, 0.22);
+  --gold: #e0b15a;
+  --accent: var(--gold);
+  --accent-ink: #142221;
+  --danger: #ffb4a8;
+  --focus: #f0d7a4;
+  --font-display: "Proxima Nova", "ProximaNova", sans-serif;
+  --font-ui: "Roboto", sans-serif;
   --max: 28rem;
-  --radius: 0;
-  color-scheme: light;
+  --radius: 12px;
+  color-scheme: dark;
 }
 
 *,
@@ -63,23 +67,57 @@ main {
 }
 
 .top {
-  margin-bottom: 1.75rem;
+  margin-bottom: 1.5rem;
   padding-right: 2.75rem;
+}
+
+.top.is-home {
+  height: 0;
+  margin: 0;
+  padding: 0;
 }
 
 .mark {
   margin: 0;
-  color: var(--ink-soft);
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.1;
+}
+
+.mark:focus {
+  outline: none;
+}
+
+.home-title {
+  margin: 0;
+  padding-right: 2.75rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, 8.4vw, 2.85rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.tagline {
+  margin: 0.8rem 0 0;
+  max-width: 22rem;
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+
+.start {
+  margin: 1.15rem 0 0;
 }
 
 h1,
-.prompt {
+.prompt,
+.warning-title {
   margin: 0;
-  font-family: var(--font-serif);
-  font-weight: 500;
+  font-family: var(--font-display);
+  font-weight: 600;
   letter-spacing: -0.02em;
   text-wrap: pretty;
 }
@@ -114,7 +152,13 @@ h1:focus {
 }
 
 .tally {
-  margin: 0.85rem 0 0;
+  align-self: flex-start;
+  margin: 1rem 0 0;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  background: var(--pill);
+  color: var(--ink);
+  font-size: 0.95rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -150,8 +194,8 @@ h1:focus {
 
 .room-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
 }
 
 .room-grid li {
@@ -161,14 +205,15 @@ h1:focus {
 .room-btn {
   flex: 1;
   width: 100%;
-  min-height: 3.25rem;
-  padding: 0.7rem 0.6rem;
-  border: 1px solid var(--accent);
+  min-height: 4.75rem;
+  padding: 0.7rem 0.4rem;
+  border: 1px solid var(--gold);
   border-radius: var(--radius);
   background: transparent;
   color: var(--ink);
   font: inherit;
-  line-height: 1.25;
+  font-weight: 500;
+  line-height: 1.2;
   text-align: center;
   cursor: pointer;
 }
@@ -178,27 +223,28 @@ h1:focus {
   color: var(--accent-ink);
 }
 
+.choices {
+  display: grid;
+  gap: 0.5rem;
+}
+
 .choice,
 .btn {
   min-height: 3rem;
   border-radius: var(--radius);
   font: inherit;
+  font-weight: 500;
   cursor: pointer;
 }
 
 .choice {
   display: block;
   width: 100%;
-  padding: 0.85rem 0;
-  border: 0;
-  border-bottom: 1px solid var(--line);
+  padding: 0.85rem 0.75rem;
+  border: 1px solid var(--gold);
   background: transparent;
-  color: inherit;
-  text-align: left;
-}
-
-.choices li:first-child .choice {
-  border-top: 1px solid var(--line);
+  color: var(--ink);
+  text-align: center;
 }
 
 .actions {
@@ -233,6 +279,7 @@ h1:focus {
 }
 
 .btn-quiet {
+  border-color: var(--gold);
   background: transparent;
   color: var(--ink);
 }
@@ -243,12 +290,16 @@ input[type="text"] {
   margin-top: 1.25rem;
   padding: 0.65rem 0;
   border: 0;
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 1px solid var(--gold);
   border-radius: 0;
   appearance: none;
   background: transparent;
   color: inherit;
   font: inherit;
+}
+
+input[type="text"]::placeholder {
+  color: rgba(246, 243, 236, 0.55);
 }
 
 input[type="text"]:focus {
@@ -340,8 +391,9 @@ input[type="text"]:focus-visible {
   right: max(1.25rem, calc((100vw - min(100vw, var(--max))) / 2 + 1.25rem), env(safe-area-inset-right));
   width: min(16rem, calc(100vw - 2.5rem));
   padding: 0.85rem 1rem 1rem;
-  border: 1px solid var(--ink);
-  background: var(--bg);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  background: var(--pill);
 }
 
 .settings-title {
@@ -366,11 +418,7 @@ input[type="text"]:focus-visible {
 }
 
 .warning-title {
-  margin: 0;
-  font-family: var(--font-serif);
   font-size: 1.35rem;
-  font-weight: 500;
-  letter-spacing: -0.02em;
   line-height: 1.25;
 }
 

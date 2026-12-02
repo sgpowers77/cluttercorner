@@ -3,7 +3,8 @@
 
 const copy = {
   title: "ClutterCorner",
-  intro: "Grab a box or bag and don't look back.",
+  tagline: "Grab a box. Grab a bag. Just don't look back.",
+  start: "Select a starting point.",
   wholeHouse: "Whole House",
   random: "Random",
   chosenAtRandom: "Chosen at random",
@@ -61,7 +62,7 @@ const copy = {
   clearWarningTitle: "Clear this session?",
   clearWarning: "This deletes the declutter log and the count.",
   cancel: "Cancel",
-  tally: (count) => `Decluttered: ${count}`,
+  tally: (count) => `Clutter Count: ${count}`,
   progress: (index, total) => `${index} of ${total}`,
 };
 
@@ -137,6 +138,8 @@ function render() {
     saved: renderSaved,
   }[state.view];
   screen.replaceChildren(view());
+  document.querySelector(".top").classList.toggle("is-home", state.view === "rooms");
+  document.querySelector("#brand").hidden = state.view === "rooms";
   const focus = screen.querySelector("[data-focus]");
   if (focus) focus.focus({ preventScroll: true });
 }
@@ -152,8 +155,10 @@ function renderRooms() {
   );
 
   return el("section", { className: "view view-rooms" }, [
-    el("h1", { tabindex: "-1", "data-focus": true, text: copy.intro }),
+    el("h1", { className: "home-title", tabindex: "-1", "data-focus": true, text: copy.title }),
+    el("p", { className: "tagline", text: copy.tagline }),
     el("p", { className: "tally", text: copy.tally(state.entries.length) }),
+    el("p", { className: "start", text: copy.start }),
     el("ul", { className: "room-grid" }, roomButtons),
     logBlock(),
   ]);
